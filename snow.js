@@ -13,10 +13,18 @@ const sync = () => {
   const f = focusDist(+focusEl.value);
   $('focusO').textContent = f < 10 ? f.toFixed(1) + ' m' : Math.round(f) + ' m';
 };
-[amt, windEl, focusEl].forEach(el => el.addEventListener('input', sync));
+const KEY = 'pavithra-home-controls';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* storage blocked: use the defaults */ }
+[amt, windEl, focusEl].forEach(el => { if (Number.isFinite(saved[el.id])) el.value = saved[el.id]; });
+let lampOn = saved.lamp !== false;
+lampBtn.setAttribute('aria-pressed', lampOn);
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify({ amt: +amt.value, wind: +windEl.value, focus: +focusEl.value, lamp: lampOn })); } catch (e) {}
+};
+[amt, windEl, focusEl].forEach(el => el.addEventListener('input', () => { sync(); save(); }));
 sync();
-let lampOn = true;
-lampBtn.addEventListener('click', () => { lampOn = !lampOn; lampBtn.setAttribute('aria-pressed', lampOn); });
+lampBtn.addEventListener('click', () => { lampOn = !lampOn; lampBtn.setAttribute('aria-pressed', lampOn); save(); });
 const panel = $('panel'), showBtn = $('show');
 const setOpen = open => {
   panel.classList.toggle('gone', !open);
@@ -308,7 +316,7 @@ document.addEventListener('pointerleave', () => { pointerIn = false; });
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
   focusEl.value = Math.min(1, Math.max(0, +focusEl.value - e.deltaY * 0.0006));
-  sync();
+  sync(); save();
 }, { passive: false });
  
 /* ---------- Layout ---------- */
@@ -325,7 +333,7 @@ function resize() {
   snowU.uAperture.value = 0.018 * bh;
   snowU.uMaxPt.value = Math.min(hwMaxPt, 170 * DPR);
   const halfW = -lampWorld.z * TAN * (w / h);
-  const lx = Math.min(2.6, halfW * 0.6);
+  const lx = Math.min(2.6, halfW * (w < h ? 0.73 : 0.6));   // further right on upright phones
   lampWorld.x = lx; lampFoot.x = lx;
 }
 addEventListener('resize', resize);
@@ -334,7 +342,7 @@ resize();
 /* ---------- Loop ---------- */
 const v = new THREE.Vector3(), v2 = new THREE.Vector3();
 const toP = (vec, out) => { vec.project(camera); out.set(vec.x * 0.5 * camera.aspect, vec.y * 0.5); return out; };
-let last = performance.now(), t = 0, fall = 0, windOff = 0, wind = 0, focusCur = focusDist(+focusEl.value), lampK = 1, snowK = +amt.value;
+let last = performance.now(), t = 0, fall = 0, windOff = 0, wind = 0, focusCur = focusDist(+focusEl.value), lampK = lampOn ? 1 : 0, snowK = +amt.value;
 const speed = reduce ? 0.45 : 1;
  
 function frame(now) {

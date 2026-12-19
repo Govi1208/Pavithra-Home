@@ -96,15 +96,13 @@ body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
   article p { font-size: .74rem; margin-top: 2px; }
 }
 
-/* ================= layout: menus on the left (clear of the lamp post), Controls top right, signature bottom right ================= */
+/* ================= layout: menus on the left (clear of the lamp post), Controls top right ================= */
 body { align-items: flex-start; justify-content: center; padding: 108px clamp(12px,3vw,44px) 48px; }
 main { justify-content: flex-start; width: auto; }
 article { width: min(210px, 19vw); }
 .show, .show.on { top: calc(14px + env(safe-area-inset-top)); right: 14px; bottom: auto; left: auto; translate: none; min-height: 40px; padding: 0 20px; }
 .panel { top: calc(62px + env(safe-area-inset-top)); right: 12px; bottom: auto; left: auto; translate: none; max-height: calc(100dvh - 76px); }
 .panel.gone { transform: translateY(-12px); }
-.sign { position: fixed; z-index: 4; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom)); margin: 0;
-  font: italic 500 1.15rem/1 "Cormorant Garamond", Georgia, serif; color: #ffe2bd; text-shadow: 0 1px 8px rgba(0,0,0,.9); pointer-events: none; }
 
 @media (orientation: portrait) and (max-width: 700px) {
   body { padding: 96px 12px 44px; }
@@ -119,5 +117,17 @@ article { width: min(210px, 19vw); }
   article { width: min(145px, 19vw); }
   .show, .show.on { top: 8px; }
   .panel { top: 48px; bottom: auto; max-height: calc(100dvh - 56px); }
-  .sign { bottom: 6px; }
+}
+
+/* ---- phones: Controls level with the title, popup in the middle of the screen, equal side margins ---- */
+@media (max-width: 700px), (max-height: 500px) {
+  .show, .show.on { top: calc(max(14px, 3vh) + 14px + env(safe-area-inset-top)); right: 18px; }
+  .panel { top: 50%; left: 50%; right: auto; bottom: auto; translate: -50% -50%; width: min(330px, calc(100vw - 36px)); max-height: calc(100dvh - 24px); }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  body { padding-left: 18px; padding-right: 18px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .show, .show.on { top: 12px; }
+  .panel { gap: 2px; padding: 8px 18px; }
 }
