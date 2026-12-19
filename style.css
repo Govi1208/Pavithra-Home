@@ -66,3 +66,23 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   h2 { font-size: 1.15rem; } article p { margin: 0 0 4px; font-size: .68rem; } article a { font-size: .65rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---- controls: a button at the bottom that opens a popup ---- */
+body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+.show, .show.on { visibility: visible; top: auto; right: auto; left: 50%; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom));
+  min-height: 44px; padding: 0 28px; font-size: 13px; background: rgba(12,18,30,.62); border-color: rgba(255,194,122,.45); color: #ffe2bd; }
+.panel { top: auto; right: auto; left: 50%; translate: -50% 0; bottom: calc(68px + env(safe-area-inset-bottom));
+  flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 14px; width: min(340px, calc(100vw - 24px)); padding: 18px 20px;
+  background: rgba(14,20,34,.88); max-height: calc(100dvh - 84px); overflow-y: auto; }
+.panel.gone { transform: translateY(16px); }
+.panel .ctl { width: 100%; font-size: 13px; }
+.panel .btns { justify-content: flex-end; }
+.panel button { min-height: 40px; padding: 0 20px; }
+@media (orientation: portrait) and (max-width: 700px) {
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body { padding-bottom: 46px; }
+  .show, .show.on { top: 8px; bottom: auto; left: auto; right: 12px; translate: none; min-height: 34px; }
+  .panel { bottom: 6px; gap: 4px; padding: 8px 18px; }
+}

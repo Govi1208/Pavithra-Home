@@ -1,9 +1,37 @@
 /* ---------- We're using three.js for the snowscene on this one ---------- */
 (async () => {
-const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
 const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Controls (set up first, so they work before three.js arrives) ---------- */
+const amt = $('amt'), windEl = $('wind'), focusEl = $('focus'), lampBtn = $('lamp');
+const focusDist = v => 0.9 * Math.pow(30 / 0.9, v);
+const sync = () => {
+  $('amtO').textContent = amt.value < 0.25 ? 'Flurry' : amt.value < 0.55 ? 'Steady' : amt.value < 0.85 ? 'Heavy' : 'Blizzard';
+  const w = +windEl.value;
+  $('windO').textContent = Math.abs(w) < 0.06 ? 'Still' : (w < 0 ? '← ' : '') + Math.round(Math.abs(w) * 30) + ' km/h' + (w > 0 ? ' →' : '');
+  const f = focusDist(+focusEl.value);
+  $('focusO').textContent = f < 10 ? f.toFixed(1) + ' m' : Math.round(f) + ' m';
+};
+[amt, windEl, focusEl].forEach(el => el.addEventListener('input', sync));
+sync();
+let lampOn = true;
+lampBtn.addEventListener('click', () => { lampOn = !lampOn; lampBtn.setAttribute('aria-pressed', lampOn); });
+const panel = $('panel'), showBtn = $('show');
+const setOpen = open => {
+  panel.classList.toggle('gone', !open);
+  showBtn.setAttribute('aria-expanded', open);
+  (open ? $('amt') : showBtn).focus({ preventScroll: true });
+};
+showBtn.addEventListener('click', () => setOpen(panel.classList.contains('gone')));
+$('hide').addEventListener('click', () => setOpen(false));
+// tapping anywhere outside the popup, or pressing Escape, closes it
+addEventListener('pointerdown', e => { if (!panel.classList.contains('gone') && !panel.contains(e.target) && e.target !== showBtn) setOpen(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.classList.contains('gone')) setOpen(false); });
+
  
+const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); }
 catch (e) { return; } // no WebGL: the CSS night gradient stays
@@ -270,41 +298,17 @@ snow.frustumCulled = false;
 scene.add(snow);
  
 /* ---------- Controls ---------- */
-const amt = $('amt'), windEl = $('wind'), focusEl = $('focus'), lampBtn = $('lamp');
-const focusDist = v => 0.9 * Math.pow(30 / 0.9, v);
-const sync = () => {
-  $('amtO').textContent = amt.value < 0.25 ? 'Flurry' : amt.value < 0.55 ? 'Steady' : amt.value < 0.85 ? 'Heavy' : 'Blizzard';
-  const w = +windEl.value;
-  $('windO').textContent = Math.abs(w) < 0.06 ? 'Still' : (w < 0 ? '← ' : '') + Math.round(Math.abs(w) * 30) + ' km/h' + (w > 0 ? ' →' : '');
-  const f = focusDist(+focusEl.value);
-  $('focusO').textContent = f < 10 ? f.toFixed(1) + ' m' : Math.round(f) + ' m';
-};
-[amt, windEl, focusEl].forEach(el => el.addEventListener('input', sync));
-sync();
-let lampOn = true;
-lampBtn.addEventListener('click', () => { lampOn = !lampOn; lampBtn.setAttribute('aria-pressed', lampOn); });
- 
-const panel = $('panel'), cap = $('cap'), showBtn = $('show');
-const setHidden = h => { panel.classList.toggle('gone', h); showBtn.classList.toggle('on', h); };
-if (matchMedia('(max-width: 900px), (max-height: 560px)').matches) { panel.classList.add('gone'); showBtn.classList.add('on'); }
-$('hide').addEventListener('click', () => setHidden(true));
-showBtn.addEventListener('click', () => setHidden(false));
-addEventListener('keydown', e => { if (e.key === 'h' || e.key === 'H') setHidden(!panel.classList.contains('gone')); });
- 
-let idleT;
-const wake = () => { panel.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => panel.classList.add('idle'), 3500); };
-wake();
  
 let tmx = 0, tmy = 0, mx = 0, my = 0, pointerIn = false;
 const canvas = renderer.domElement;
 addEventListener('pointermove', e => {
-  tmx = (e.clientX / innerWidth) * 2 - 1; tmy = -((e.clientY / innerHeight) * 2 - 1); pointerIn = true; wake();
+  tmx = (e.clientX / innerWidth) * 2 - 1; tmy = -((e.clientY / innerHeight) * 2 - 1); pointerIn = true;
 });
 document.addEventListener('pointerleave', () => { pointerIn = false; });
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
   focusEl.value = Math.min(1, Math.max(0, +focusEl.value - e.deltaY * 0.0006));
-  sync(); wake();
+  sync();
 }, { passive: false });
  
 /* ---------- Layout ---------- */

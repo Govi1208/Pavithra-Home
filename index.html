@@ -6,7 +6,7 @@
 <title>Pavithra</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <div id="stage"></div>
@@ -38,17 +38,17 @@
     </article>
   </main>
 
-  <div class="panel" id="panel" role="group" aria-label="Snow controls">
+  <div class="panel gone" id="panel" role="dialog" aria-label="Snow controls">
     <label class="ctl"><span>Snowfall <output id="amtO"></output></span><input id="amt" type="range" min="0" max="1" step="0.01" value="0.62"></label>
     <label class="ctl"><span>Wind <output id="windO"></output></span><input id="wind" type="range" min="-1" max="1" step="0.01" value="0.18"></label>
     <label class="ctl"><span>Focus <output id="focusO"></output></span><input id="focus" type="range" min="0" max="1" step="0.001" value="0.42"></label>
     <div class="btns">
       <button id="lamp" aria-pressed="true">Lamp</button>
-      <button id="hide">Hide</button>
+      <button id="hide">Close</button>
     </div>
   </div>
-  <button class="show" id="show">Controls</button>
+  <button class="show" id="show" aria-haspopup="dialog" aria-expanded="false">Controls</button>
 
-  <script src="snow.js"></script>
+  <script src="snow.js?v=2"></script>
 </body>
 </html>
