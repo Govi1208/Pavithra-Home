@@ -95,3 +95,29 @@ body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
   h2 { font-size: 1.3rem; }
   article p { font-size: .74rem; margin-top: 2px; }
 }
+
+/* ================= layout: menus on the left (clear of the lamp post), Controls top right, signature bottom right ================= */
+body { align-items: flex-start; justify-content: center; padding: 108px clamp(12px,3vw,44px) 48px; }
+main { justify-content: flex-start; width: auto; }
+article { width: min(210px, 19vw); }
+.show, .show.on { top: calc(14px + env(safe-area-inset-top)); right: 14px; bottom: auto; left: auto; translate: none; min-height: 40px; padding: 0 20px; }
+.panel { top: calc(62px + env(safe-area-inset-top)); right: 12px; bottom: auto; left: auto; translate: none; max-height: calc(100dvh - 76px); }
+.panel.gone { transform: translateY(-12px); }
+.sign { position: fixed; z-index: 4; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom)); margin: 0;
+  font: italic 500 1.15rem/1 "Cormorant Garamond", Georgia, serif; color: #ffe2bd; text-shadow: 0 1px 8px rgba(0,0,0,.9); pointer-events: none; }
+
+@media (orientation: portrait) and (max-width: 700px) {
+  body { padding: 96px 12px 44px; }
+  main { align-items: flex-start; }
+  article { width: 68vw; max-width: 340px; grid-template-columns: min(11vh, 22vw) 1fr; column-gap: 8px; }
+  h2 { font-size: min(1.3rem, 5.6vw); }
+  article p { font-size: min(.74rem, 3.1vw); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body { padding: 54px 10px 10px; }
+  main { gap: 8px; }
+  article { width: min(145px, 19vw); }
+  .show, .show.on { top: 8px; }
+  .panel { top: 48px; bottom: auto; max-height: calc(100dvh - 56px); }
+  .sign { bottom: 6px; }
+}
