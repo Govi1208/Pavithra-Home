@@ -1,0 +1,68 @@
+/* Snow scene styling follows the reference; cards sit along the bottom so the lamp stays visible */
+:root { color-scheme: dark; --ink: #e9eef7; --dim: rgba(233,238,247,.66); --glass: rgba(12,18,30,.42); --line: rgba(255,255,255,.12); --warm: #ffc27a; }
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+html { background: #070b14; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: 120px 16px 24px; color: var(--ink); font: 15px/1.45 Inter, system-ui, sans-serif; text-align: center; -webkit-font-smoothing: antialiased;
+  background: linear-gradient(#0b1120, #263145 55%, #6a7892); }
+#stage { position: fixed; inset: 0; z-index: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.veil { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(2,4,10,.55) 100%); }
+.cap { position: fixed; z-index: 2; left: clamp(18px,4vw,44px); top: clamp(14px,3vh,36px); text-align: left; pointer-events: none; text-shadow: 0 1px 18px rgba(0,0,0,.6); }
+.cap h1 { font: italic 300 clamp(40px,6vw,60px)/1.05 "Cormorant Garamond", Georgia, serif; }
+.cap p { margin-top: .3em; color: var(--dim); font-size: 13px; }
+
+main { position: relative; z-index: 3; display: flex; justify-content: center; gap: 18px; width: 100%; }
+article { position: relative; width: 210px; padding: 12px 12px 14px; background: var(--glass); border: 1px solid var(--line); border-radius: 18px;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 10px 40px rgba(0,0,0,.35); transition: transform .25s, border-color .25s; }
+article:hover { transform: translateY(-4px); border-color: rgba(255,194,122,.5); }
+article img { display: block; width: min(100%, 22vh); height: auto; margin: 0 auto 8px; border-radius: 12px; image-rendering: pixelated; }
+h2 { font: italic 500 1.55rem/1.15 "Cormorant Garamond", Georgia, serif; }
+article p { margin: 2px 0 10px; color: var(--dim); font-size: .78rem; }
+article a { display: inline-block; padding: .5em 1.1em; border-radius: 99px; font-size: .75rem; font-weight: 600; text-decoration: none;
+  color: #ffe2bd; background: rgba(255,194,122,.16); border: 1px solid rgba(255,194,122,.45); }
+article a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; } /* whole card is tappable */
+
+.panel { position: fixed; z-index: 10; top: clamp(12px,3vh,32px); right: clamp(12px,3vw,32px); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px 18px;
+  padding: 10px 16px; max-width: calc(100vw - 24px); text-align: left; background: var(--glass); border: 1px solid var(--line); border-radius: 16px;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 10px 40px rgba(0,0,0,.35); transition: opacity .8s, transform .8s, visibility .8s; }
+.panel.idle { opacity: .4; }
+.panel.gone { opacity: 0; visibility: hidden; transform: translateY(-12px); pointer-events: none; }
+.ctl { display: grid; gap: 2px; width: 120px; font-size: 12px; color: var(--dim); }
+.ctl span { display: flex; justify-content: space-between; }
+.ctl output { color: var(--ink); font-variant-numeric: tabular-nums; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: rgba(255,255,255,.22); }
+input[type=range]::-moz-range-track { height: 2px; background: rgba(255,255,255,.22); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px rgba(255,255,255,.5); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+.btns { display: flex; gap: 8px; }
+button { font: 500 12px Inter, system-ui, sans-serif; color: var(--ink); background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 999px; min-height: 36px; padding: 0 14px; cursor: pointer; }
+button[aria-pressed=true] { background: rgba(255,194,122,.16); border-color: rgba(255,194,122,.45); color: #ffe2bd; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
+.show { position: fixed; z-index: 10; top: 16px; right: 16px; visibility: hidden; }
+.show.on { visibility: visible; }
+
+/* upright phones: compact cards, QR on the left */
+@media (orientation: portrait) and (max-width: 700px) {
+  body { padding: 96px 12px 16px; }
+  .panel { top: 92px; justify-content: center; }
+  .ctl { width: calc(50% - 10px); }
+  main { flex-direction: column; align-items: center; gap: 10px; }
+  article { width: 100%; max-width: 420px; padding: 10px; display: grid; grid-template-columns: min(17vh, 34vw) 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 12px; align-items: center; }
+  article img { grid-row: 1 / -1; grid-column: 1; width: 100%; margin: 0; }
+  h2 { grid-area: 2 / 2; }
+  article p { grid-area: 3 / 2; margin: 4px 0 0; }
+  article a { position: absolute; inset: 0; padding: 0; font-size: 0; background: none; border: 0; }
+}
+/* sideways phones */
+@media (orientation: landscape) and (max-height: 500px) {
+  body { padding: 62px 10px 8px; }
+  .cap { top: 6px; } .cap h1 { font-size: 30px; } .cap p { font-size: 11px; }
+  .show { top: 8px; }
+  main { gap: 10px; }
+  article { width: 180px; padding: 6px; }
+  article img { width: min(100%, 36vh); margin-bottom: 4px; }
+  h2 { font-size: 1.15rem; } article p { margin: 0 0 4px; font-size: .68rem; } article a { font-size: .65rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
