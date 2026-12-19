@@ -86,3 +86,12 @@ body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
   .show, .show.on { top: 8px; bottom: auto; left: auto; right: 12px; translate: none; min-height: 34px; }
   .panel { bottom: 6px; gap: 4px; padding: 8px 18px; }
 }
+
+/* ---- upright phones: smaller cards, lower down, leaving open sky for the street lamp ---- */
+@media (orientation: portrait) and (max-width: 700px) {
+  main { gap: 9px; }
+  article { max-width: 340px; padding: 7px; border-radius: 16px; grid-template-columns: min(12vh, 27vw) 1fr; }
+  article img { border-radius: 9px; }
+  h2 { font-size: 1.3rem; }
+  article p { font-size: .74rem; margin-top: 2px; }
+}
